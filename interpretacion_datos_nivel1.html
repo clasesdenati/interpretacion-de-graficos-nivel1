@@ -176,20 +176,20 @@ const PREGUNTAS = [
     explicacion: "32 − 25 = 7 alumnos más tiene 1B que 1C."
   },
   {
-    texto: "El gráfico muestra los medios de transporte al trabajo. ¿Qué medio usan más de un tercio de las personas?",
+    texto: "El gráfico muestra los medios de transporte al trabajo (en porcentaje). ¿Qué medio usan exactamente 4 de cada 10 personas?",
     tipo: "barras",
     datos: { labels: ["Auto","Bus","Bicicleta","A pie"], valores: [40,35,15,10], color: "#a5d6a7" },
     opciones: ["Bicicleta","A pie","Bus","Auto"],
     correcta: 3,
-    explicacion: "Auto con 40% supera un tercio del total (33,3%). Es el medio más usado."
+    explicacion: "4 de cada 10 es lo mismo que 40 de cada 100, es decir 40%. Ese es el valor del Auto."
   },
-    {
-    texto: "En el gráfico de transporte, ¿qué dos medios juntos suman exactamente la mitad del total?",
+  {
+    texto: "En el gráfico de transporte, ¿qué dos medios juntos suman exactamente la mitad del total, si uno de ellos es el Bus?",
     tipo: "barras",
     datos: { labels: ["Auto","Bus","Bicicleta","A pie"], valores: [40,35,15,10], color: "#a5d6a7" },
-    opciones: ["Auto y bicicleta","Bicicleta y a pie","Bus y bicicleta","Auto y bus"],
+    opciones: ["Auto y bus","Bus y a pie","Bus y bicicleta","Bicicleta y a pie"],
     correcta: 2,
-    explicacion: "Bus (35%) + Bicicleta (15%) = 50%. Eso es exactamente la mitad."
+    explicacion: "Bus (35%) + Bicicleta (15%) = 50%. Eso es exactamente la mitad. Las otras combinaciones con el Bus dan 75% (Auto) y 45% (A pie)."
   },
   {
     texto: "El gráfico de líneas muestra la temperatura máxima de cada día de la semana. ¿En qué día fue más alta?",
@@ -199,7 +199,7 @@ const PREGUNTAS = [
     correcta: 2,
     explicacion: "El punto más alto del gráfico es el miércoles con 28°C."
   },
-   {
+  {
     texto: "En el gráfico de temperaturas, ¿entre qué días consecutivos la temperatura fue bajando?",
     tipo: "lineas",
     datos: { labels: ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"], valores: [22,25,28,24,20,18,23], color: "#ffcc80" },
@@ -236,8 +236,8 @@ const PREGUNTAS = [
     tipo: "torta",
     datos: { labels: ["Fútbol","Básquet","Natación","Tenis"], valores: [40,25,20,15], colores: ["#ce93d8","#90caf9","#a5d6a7","#ffcc80"] },
     opciones: ["Básquet y tenis","Natación y tenis","Básquet y natación","Los tres restantes"],
-    correcta: 1,
-    explicacion: "Natación (20%) + Tenis (15%) = 35%. Básquet + Tenis = 40% = Fútbol. La respuesta correcta es Básquet y Tenis."
+    correcta: 0,
+    explicacion: "Básquet (25%) + Tenis (15%) = 40%, el mismo porcentaje que Fútbol. Las otras combinaciones dan 35% (Natación y tenis), 45% (Básquet y natación) y 60% (los tres restantes)."
   },
   {
     texto: "La torta muestra el presupuesto familiar. ¿Qué gasto representa más de un tercio del presupuesto?",
