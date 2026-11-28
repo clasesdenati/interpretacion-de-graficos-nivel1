@@ -2,498 +2,53 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Interpretación de Datos — Nivel 1 · @clasesdenati</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Prueba finalizada</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111827;
+        --card: #1f2937;
+        --text: #f3f4f6;
+        --muted: #9ca3af;
+      }
+    }
+    * { box-sizing: border-box; }
     body {
-      font-family: Arial, sans-serif;
-      background: #f5f0ff;
+      margin: 0;
       min-height: 100vh;
-      padding: 1.5rem 1rem;
       display: flex;
+      align-items: center;
       justify-content: center;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
-    .tarjeta {
-      background: white;
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
       border-radius: 16px;
-      padding: 1.5rem;
-      width: 100%;
-      max-width: 480px;
-      box-shadow: 0 2px 16px rgba(160,130,255,0.1);
+      padding: 48px 28px;
+      text-align: center;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
     }
-    h1 { font-size: 18px; color: #6b4fa0; text-align: center; margin-bottom: 4px; }
-    .subtitulo { font-size: 12px; color: #b39ddb; text-align: center; margin-bottom: 1.2rem; }
-
-    /* progreso */
-    .progreso-wrap { margin-bottom: 1.2rem; }
-    .progreso-texto { display: flex; justify-content: space-between; font-size: 12px; color: #9e86c8; margin-bottom: 4px; }
-    .barra-fondo { height: 6px; background: #ede7f6; border-radius: 3px; overflow: hidden; }
-    .barra-fill  { height: 100%; background: #b39ddb; border-radius: 3px; transition: width 0.4s; }
-
-    /* pregunta */
-    .pregunta-texto { font-size: 14px; color: #4a3470; margin-bottom: 1rem; line-height: 1.5; }
-
-    /* gráfico */
-    .grafico-wrap { background: #faf8ff; border-radius: 10px; padding: 12px; margin-bottom: 1rem; }
-    .grafico-wrap canvas { max-height: 200px; }
-
-    /* tabla */
-    .tabla-wrap { background: #faf8ff; border-radius: 10px; padding: 12px; margin-bottom: 1rem; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th { background: #ede7f6; color: #6b4fa0; padding: 6px 10px; text-align: left; }
-    td { padding: 6px 10px; border-bottom: 1px solid #ede7f6; color: #4a3470; }
-
-    /* pictograma */
-    .picto-wrap { background: #faf8ff; border-radius: 10px; padding: 12px; margin-bottom: 1rem; }
-    .picto-fila { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; color: #4a3470; }
-    .picto-label { width: 60px; font-size: 12px; }
-    .picto-simbolos { font-size: 18px; letter-spacing: 2px; }
-    .picto-leyenda { font-size: 11px; color: #9e86c8; margin-top: 4px; }
-
-    /* opciones */
-    .opciones { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1rem; }
-    .opcion {
-      padding: 10px 14px;
-      border: 1.5px solid #d1c4e9;
-      border-radius: 10px;
-      font-size: 13px;
-      color: #4a3470;
-      background: white;
-      cursor: pointer;
-      text-align: left;
-      transition: background 0.15s, border-color 0.15s;
-    }
-    .opcion:hover { background: #f3eeff; border-color: #b39ddb; }
-    .opcion.correcta  { background: #e8f5e9; border-color: #81c784; color: #2e7d32; }
-    .opcion.incorrecta { background: #fce4ec; border-color: #e57373; color: #c62828; }
-    .opcion:disabled { cursor: default; }
-
-    /* explicación */
-    .explicacion {
-      font-size: 13px;
-      color: #4a3470;
-      background: #ede7f6;
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 1rem;
-      line-height: 1.5;
-      display: none;
-    }
-
-    /* botón siguiente */
-    .btn-siguiente {
-      width: 100%;
-      padding: 12px;
-      background: #b39ddb;
-      color: white;
-      border: none;
-      border-radius: 10px;
-      font-size: 14px;
-      cursor: pointer;
-      display: none;
-      transition: background 0.2s;
-    }
-    .btn-siguiente:hover { background: #9575cd; }
-
-    /* pantalla final */
-    .final { text-align: center; padding: 1rem 0; display: none; }
-    .final-score { font-size: 52px; font-weight: bold; color: #6b4fa0; }
-    .final-label { font-size: 14px; color: #9e86c8; margin-bottom: 1.5rem; }
-    .btn-reiniciar {
-      width: 100%;
-      padding: 12px;
-      background: #b39ddb;
-      color: white;
-      border: none;
-      border-radius: 10px;
-      font-size: 14px;
-      cursor: pointer;
-    }
+    h1 { margin: 0 0 16px; font-size: 1.8rem; }
+    p { margin: 0; color: var(--muted); font-size: 1rem; }
   </style>
 </head>
 <body>
-<div class="tarjeta">
-  <h1>Interpretación de Datos</h1>
-  <p class="subtitulo">Nivel 1 · @clasesdenati</p>
-
-  <div class="progreso-wrap">
-    <div class="progreso-texto">
-      <span id="prog-texto">Pregunta 1 de 20</span>
-      <span id="prog-ok">✓ 0</span>
-    </div>
-    <div class="barra-fondo"><div class="barra-fill" id="barra" style="width:0%"></div></div>
-  </div>
-
-  <div id="quiz-area">
-    <p class="pregunta-texto" id="pregunta-texto"></p>
-    <div id="visual-area"></div>
-    <div class="opciones" id="opciones"></div>
-    <div class="explicacion" id="explicacion"></div>
-    <button class="btn-siguiente" id="btn-sig" onclick="siguiente()">Siguiente pregunta</button>
-  </div>
-
-  <div class="final" id="final">
-    <div class="final-score" id="final-score"></div>
-    <div class="final-label" id="final-label"></div>
-    <button class="btn-reiniciar" onclick="reiniciar()">Volver a empezar</button>
-  </div>
-</div>
-
-<script>
-const PREGUNTAS = [
-  {
-    texto: "El siguiente gráfico muestra las ventas de frutas en una feria. ¿Cuál fruta se vendió más? Nota: con un clic en cada barra podes ver el nivel exacto de cada opción.",
-    tipo: "barras",
-    datos: { labels: ["Manzana","Naranja","Banana","Uva"], valores: [45,30,60,25], color: "#ce93d8" },
-    opciones: ["Manzana","Banana","Naranja","Uva"],
-    correcta: 1,
-    explicacion: "La barra de banana es la más alta con 60 unidades vendidas."
-  },
-  {
-    texto: "Usando el mismo gráfico de frutas, ¿cuál fruta se vendió menos?",
-    tipo: "barras",
-    datos: { labels: ["Manzana","Naranja","Banana","Uva"], valores: [45,30,60,25], color: "#ce93d8" },
-    opciones: ["Naranja","Manzana","Uva","Banana"],
-    correcta: 2,
-    explicacion: "Uva tiene el valor más bajo con 25 unidades, la barra más corta del gráfico."
-  },
-  {
-    texto: "El gráfico muestra la cantidad de alumnos por grupo. ¿Qué grupo tiene más alumnos?",
-    tipo: "barras",
-    datos: { labels: ["1A","1B","1C","1D"], valores: [28,32,25,30], color: "#90caf9" },
-    opciones: ["1A","1C","1D","1B"],
-    correcta: 3,
-    explicacion: "1B tiene 32 alumnos, el valor más alto de todos los grupos."
-  },
-  {
-    texto: "En el gráfico de grupos, ¿cuántos alumnos más tiene 1B que 1C?",
-    tipo: "barras",
-    datos: { labels: ["1A","1B","1C","1D"], valores: [28,32,25,30], color: "#90caf9" },
-    opciones: ["5","7","3","9"],
-    correcta: 1,
-    explicacion: "32 − 25 = 7 alumnos más tiene 1B que 1C."
-  },
-  {
-    texto: "El gráfico muestra los medios de transporte al trabajo (en porcentaje). ¿Cuál es el medio menos usado?",
-    tipo: "barras",
-    datos: { labels: ["Auto","Bus","Bicicleta","A pie"], valores: [40,35,15,10], color: "#a5d6a7" },
-    opciones: ["Bicicleta","A pie","Bus","Auto"],
-    correcta: 1,
-    explicacion: "A pie tiene la barra más corta del gráfico, con un 10%."
-  },
-  {
-    texto: "En el gráfico de transporte, ¿qué dos medios juntos suman exactamente el 75% del total?",
-    tipo: "barras",
-    datos: { labels: ["Auto","Bus","Bicicleta","A pie"], valores: [40,35,15,10], color: "#a5d6a7" },
-    opciones: ["Auto y bicicleta","Bus y bicicleta","Auto y bus","Auto y a pie"],
-    correcta: 2,
-    explicacion: "Auto (40%) + Bus (35%) = 75%. Las otras combinaciones dan 55% (Auto y bicicleta), 50% (Bus y bicicleta) y 50% (Auto y a pie)."
-  },
-  {
-    texto: "El gráfico de líneas muestra la temperatura máxima de cada día de la semana. ¿En qué día fue más alta?",
-    tipo: "lineas",
-    datos: { labels: ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"], valores: [22,25,28,24,20,18,23], color: "#ffcc80" },
-    opciones: ["Martes","Jueves","Miércoles","Domingo"],
-    correcta: 2,
-    explicacion: "El punto más alto del gráfico es el miércoles con 28°C."
-  },
-  {
-    texto: "En el gráfico de temperaturas, ¿entre qué días consecutivos la temperatura fue bajando?",
-    tipo: "lineas",
-    datos: { labels: ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"], valores: [22,25,28,24,20,18,23], color: "#ffcc80" },
-    opciones: ["Lunes y martes","Martes, miércoles y jueves","Miércoles, jueves y viernes","Viernes, sábado y domingo"],
-    correcta: 2,
-    explicacion: "La temperatura baja desde el miércoles (28°) hasta el jueves (24°) y vuelve a bajar el viernes (20°). Por eso, los días son miércoles, jueves y viernes."
-  },
-  {
-    texto: "El gráfico muestra las ventas mensuales de una tienda. ¿En qué mes hubo mayor crecimiento respecto al mes anterior?",
-    tipo: "lineas",
-    datos: { labels: ["Ene","Feb","Mar","Abr","May","Jun"], valores: [80,60,90,70,110,95], color: "#80cbc4" },
-    opciones: ["Marzo","Mayo","Junio","Febrero"],
-    correcta: 1,
-    explicacion: "Mayo subió 40 unidades respecto a abril (110 − 70 = 40), el mayor salto del gráfico."
-  },
-  {
-    texto: "Mirando las ventas de la tienda, ¿cuál es la tendencia general?",
-    tipo: "lineas",
-    datos: { labels: ["Ene","Feb","Mar","Abr","May","Jun"], valores: [80,60,90,70,110,95], color: "#80cbc4" },
-    opciones: ["Siempre bajan","Se mantienen estables","Tendencia a subir","Siempre suben sin bajas"],
-    correcta: 2,
-    explicacion: "Aunque hay altibajos, la línea general va hacia arriba: empezó en 80 y termina en 95 con un máximo de 110."
-  },
-  {
-    texto: "El gráfico de torta muestra los deportes favoritos en un liceo. ¿Qué deporte elige casi la mitad de los alumnos?",
-    tipo: "torta",
-    datos: { labels: ["Fútbol","Básquet","Natación","Tenis"], valores: [40,25,20,15], colores: ["#ce93d8","#90caf9","#a5d6a7","#ffcc80"] },
-    opciones: ["Básquet","Natación","Tenis","Fútbol"],
-    correcta: 3,
-    explicacion: "Fútbol con 40% es el sector más grande y el más cercano a la mitad (50%)."
-  },
-  {
-    texto: "En el gráfico de deportes, ¿qué dos deportes juntos suman el mismo porcentaje que el fútbol?",
-    tipo: "torta",
-    datos: { labels: ["Fútbol","Básquet","Natación","Tenis"], valores: [40,25,20,15], colores: ["#ce93d8","#90caf9","#a5d6a7","#ffcc80"] },
-    opciones: ["Básquet y tenis","Natación y tenis","Básquet y natación","Los tres restantes"],
-    correcta: 0,
-    explicacion: "Básquet (25%) + Tenis (15%) = 40%, el mismo porcentaje que Fútbol. Las otras combinaciones dan 35% (Natación y tenis), 45% (Básquet y natación) y 60% (los tres restantes)."
-  },
-  {
-    texto: "La torta muestra el presupuesto familiar. ¿Qué gasto representa más de un tercio del presupuesto?",
-    tipo: "torta",
-    datos: { labels: ["Alquiler","Comida","Transporte","Ocio","Ahorro"], valores: [35,30,15,10,10], colores: ["#ce93d8","#90caf9","#a5d6a7","#ffcc80","#ef9a9a"] },
-    opciones: ["Comida","Transporte","Alquiler","Ocio"],
-    correcta: 2,
-    explicacion: "Alquiler con 35% supera un tercio del presupuesto (33,3%). Es el sector más grande."
-  },
-  {
-    texto: "En el presupuesto familiar, ¿cuánto representan alquiler y comida juntos?",
-    tipo: "torta",
-    datos: { labels: ["Alquiler","Comida","Transporte","Ocio","Ahorro"], valores: [35,30,15,10,10], colores: ["#ce93d8","#90caf9","#a5d6a7","#ffcc80","#ef9a9a"] },
-    opciones: ["55%","65%","70%","60%"],
-    correcta: 1,
-    explicacion: "Alquiler (35%) + Comida (30%) = 65% del presupuesto total."
-  },
-  {
-    texto: "La tabla muestra las calificaciones de 20 alumnos. ¿Cuál es la moda?",
-    tipo: "tabla",
-    datos: {
-      encabezados: ["Nota","Frecuencia"],
-      filas: [["1","2"],["2","3"],["3","8"],["4","5"],["5","2"]]
-    },
-    opciones: ["4","5","2","3"],
-    correcta: 3,
-    explicacion: "La moda es el valor que más se repite. La nota 3 aparece 8 veces, más que cualquier otra."
-  },
-  {
-    texto: "En la tabla de calificaciones, ¿cuántos alumnos obtuvieron nota 4 o más?",
-    tipo: "tabla",
-    datos: {
-      encabezados: ["Nota","Frecuencia"],
-      filas: [["1","2"],["2","3"],["3","8"],["4","5"],["5","2"]]
-    },
-    opciones: ["5","7","8","2"],
-    correcta: 1,
-    explicacion: "Nota 4 (5 alumnos) + nota 5 (2 alumnos) = 7 alumnos con nota 4 o más."
-  },
-  {
-    texto: "La tabla muestra la cantidad de hermanos por alumno. ¿Cuál es el valor más frecuente?",
-    tipo: "tabla",
-    datos: {
-      encabezados: ["Hermanos","Frecuencia"],
-      filas: [["0","5"],["1","12"],["2","8"],["3","3"],["4","2"]]
-    },
-    opciones: ["0 hermanos","2 hermanos","1 hermano","3 hermanos"],
-    correcta: 2,
-    explicacion: "1 hermano aparece 12 veces, la frecuencia más alta de la tabla."
-  },
-  {
-    texto: "En la tabla de hermanos, ¿cuántos alumnos tiene la tabla en total?",
-    tipo: "tabla",
-    datos: {
-      encabezados: ["Hermanos","Frecuencia"],
-      filas: [["0","5"],["1","12"],["2","8"],["3","3"],["4","2"]]
-    },
-    opciones: ["28","30","25","32"],
-    correcta: 1,
-    explicacion: "5 + 12 + 8 + 3 + 2 = 30 alumnos en total."
-  },
-  {
-    texto: "El pictograma muestra libros leídos por mes (cada 📚 = 5 libros). ¿En qué mes se leyeron más libros?",
-    tipo: "picto",
-    datos: {
-      filas: [
-        { label: "Enero",  simbolos: 3 },
-        { label: "Febrero", simbolos: 2 },
-        { label: "Marzo",  simbolos: 4 },
-        { label: "Abril",  simbolos: 3 }
-      ],
-      valorSimbolo: 5
-    },
-    opciones: ["Enero","Febrero","Marzo","Abril"],
-    correcta: 2,
-    explicacion: "Marzo tiene 4 símbolos × 5 = 20 libros, el valor más alto."
-  },
-  {
-    texto: "En el pictograma de libros, ¿cuántos libros se leyeron en total entre enero y febrero?",
-    tipo: "picto",
-    datos: {
-      filas: [
-        { label: "Enero",  simbolos: 3 },
-        { label: "Febrero", simbolos: 2 },
-        { label: "Marzo",  simbolos: 4 },
-        { label: "Abril",  simbolos: 3 }
-      ],
-      valorSimbolo: 5
-    },
-    opciones: ["20","10","25","15"],
-    correcta: 2,
-    explicacion: "Enero: 3 × 5 = 15 libros. Febrero: 2 × 5 = 10 libros. Total: 15 + 10 = 25 libros."
-  }
-];
-
-let actual = 0, okCnt = 0, graficoActivo = null;
-
-function renderVisual(p) {
-  const area = document.getElementById("visual-area");
-  area.innerHTML = "";
-  if (graficoActivo) { graficoActivo.destroy(); graficoActivo = null; }
-
-  if (p.tipo === "barras" || p.tipo === "lineas") {
-    const wrap = document.createElement("div");
-    wrap.className = "grafico-wrap";
-    const canvas = document.createElement("canvas");
-    canvas.id = "miGrafico";
-    wrap.appendChild(canvas);
-    area.appendChild(wrap);
-    const ctx = canvas.getContext("2d");
-    graficoActivo = new Chart(ctx, {
-      type: p.tipo === "barras" ? "bar" : "line",
-      data: {
-        labels: p.datos.labels,
-        datasets: [{
-          data: p.datos.valores,
-          backgroundColor: p.tipo === "barras" ? p.datos.color : "transparent",
-          borderColor: p.datos.color,
-          borderWidth: 2,
-          pointBackgroundColor: p.datos.color,
-          tension: 0.3
-        }]
-      },
-      options: {
-        plugins: { legend: { display: false } },
-        scales: {
-          y: { beginAtZero: true, ticks: { font: { size: 11 } } },
-          x: { ticks: { font: { size: 11 } } }
-        }
-      }
-    });
-  } else if (p.tipo === "torta") {
-    const wrap = document.createElement("div");
-    wrap.className = "grafico-wrap";
-    const canvas = document.createElement("canvas");
-    canvas.id = "miGrafico";
-    wrap.appendChild(canvas);
-    area.appendChild(wrap);
-    const ctx = canvas.getContext("2d");
-    graficoActivo = new Chart(ctx, {
-      type: "doughnut",
-      data: {
-        labels: p.datos.labels,
-        datasets: [{ data: p.datos.valores, backgroundColor: p.datos.colores, borderWidth: 1 }]
-      },
-      options: {
-        plugins: {
-          legend: { position: "bottom", labels: { font: { size: 11 }, padding: 8 } }
-        }
-      }
-    });
-  } else if (p.tipo === "tabla") {
-    const wrap = document.createElement("div");
-    wrap.className = "tabla-wrap";
-    let html = "<table><thead><tr>";
-    p.datos.encabezados.forEach(e => html += `<th>${e}</th>`);
-    html += "</tr></thead><tbody>";
-    p.datos.filas.forEach(f => {
-      html += "<tr>";
-      f.forEach(c => html += `<td>${c}</td>`);
-      html += "</tr>";
-    });
-    html += "</tbody></table>";
-    wrap.innerHTML = html;
-    area.appendChild(wrap);
-  } else if (p.tipo === "picto") {
-    const wrap = document.createElement("div");
-    wrap.className = "picto-wrap";
-    p.datos.filas.forEach(f => {
-      const fila = document.createElement("div");
-      fila.className = "picto-fila";
-      const lbl = document.createElement("span");
-      lbl.className = "picto-label";
-      lbl.textContent = f.label;
-      const sim = document.createElement("span");
-      sim.className = "picto-simbolos";
-      sim.textContent = "📚".repeat(f.simbolos);
-      fila.appendChild(lbl);
-      fila.appendChild(sim);
-      wrap.appendChild(fila);
-    });
-    const ley = document.createElement("div");
-    ley.className = "picto-leyenda";
-    ley.textContent = `Cada 📚 = ${p.datos.valorSimbolo} libros`;
-    wrap.appendChild(ley);
-    area.appendChild(wrap);
-  }
-}
-
-function renderPregunta() {
-  const p = PREGUNTAS[actual];
-  document.getElementById("pregunta-texto").textContent = p.texto;
-  document.getElementById("prog-texto").textContent = `Pregunta ${actual + 1} de ${PREGUNTAS.length}`;
-  document.getElementById("prog-ok").textContent = `✓ ${okCnt}`;
-  document.getElementById("barra").style.width = (actual / PREGUNTAS.length * 100) + "%";
-  document.getElementById("explicacion").style.display = "none";
-  document.getElementById("btn-sig").style.display = "none";
-
-  renderVisual(p);
-
-  const cont = document.getElementById("opciones");
-  cont.innerHTML = "";
-  p.opciones.forEach((op, i) => {
-    const btn = document.createElement("button");
-    btn.className = "opcion";
-    btn.textContent = `${String.fromCharCode(65 + i)}) ${op}`;
-    btn.onclick = () => responder(i);
-    cont.appendChild(btn);
-  });
-}
-
-function responder(idx) {
-  const p = PREGUNTAS[actual];
-  const botones = document.querySelectorAll(".opcion");
-  botones.forEach(b => b.disabled = true);
-  botones[idx].classList.add(idx === p.correcta ? "correcta" : "incorrecta");
-  if (idx !== p.correcta) botones[p.correcta].classList.add("correcta");
-  if (idx === p.correcta) okCnt++;
-  document.getElementById("prog-ok").textContent = `✓ ${okCnt}`;
-  const exp = document.getElementById("explicacion");
-  exp.textContent = p.explicacion;
-  exp.style.display = "block";
-  document.getElementById("btn-sig").style.display = "block";
-  document.getElementById("btn-sig").textContent =
-    actual + 1 < PREGUNTAS.length ? "Siguiente pregunta" : "Ver resultado";
-}
-
-function siguiente() {
-  actual++;
-  if (actual >= PREGUNTAS.length) {
-    mostrarFinal();
-  } else {
-    renderPregunta();
-  }
-}
-
-function mostrarFinal() {
-  if (graficoActivo) { graficoActivo.destroy(); graficoActivo = null; }
-  document.getElementById("quiz-area").style.display = "none";
-  document.getElementById("barra").style.width = "100%";
-  const final = document.getElementById("final");
-  final.style.display = "block";
-  document.getElementById("final-score").textContent = `${okCnt}/${PREGUNTAS.length}`;
-  const pct = Math.round(okCnt / PREGUNTAS.length * 100);
-  let msg = pct >= 90 ? "¡Excelente trabajo!" : pct >= 70 ? "¡Muy bien! Seguí practicando." : "Seguí intentando, vas a mejorar.";
-  document.getElementById("final-label").textContent = `${pct}% correcto — ${msg}`;
-}
-
-function reiniciar() {
-  actual = 0; okCnt = 0;
-  document.getElementById("final").style.display = "none";
-  document.getElementById("quiz-area").style.display = "block";
-  renderPregunta();
-}
-
-renderPregunta();
-</script>
+  <main class="card">
+    <h1>Prueba finalizada</h1>
+    <p>@clasesDeNati</p>
+  </main>
 </body>
 </html>
